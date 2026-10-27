@@ -91,6 +91,21 @@ static void run(void)
 			sizeof(optval)));
 
 		if (TST_RET == -1) {
+			if (TST_ERR == ENOPROTOOPT || TST_ERR == EOPNOTSUPP) {
+				int family = 0;
+				socklen_t optlen = sizeof(family);
+
+				if (getsockopt(fd, SOL_IPV6, IPV6_ADDRFORM,
+					&family, &optlen) == -1 && errno == ENOPROTOOPT) {
+					SAFE_CLOSE(confd1);
+					SAFE_CLOSE(fd);
+					tst_brk(TCONF | TTERRNO,
+						"IPV6_ADDRFORM is removed/unsupported by this kernel");
+				}
+			}
+
+			SAFE_CLOSE(confd1);
+			SAFE_CLOSE(fd);
 			tst_res(TFAIL | TTERRNO,
 				"setsockopt(IPV6_ADDRFORM) failed");
 			return;
@@ -104,7 +119,17 @@ static void run(void)
 			sizeof(reset_addr));
 		SAFE_BIND(fd, (struct sockaddr *)&bind_addr4,
 			sizeof(bind_addr4));
-		SAFE_LISTEN(fd, 5);
+		TEST(listen(fd, 5));
+		if (TST_RET == -1) {
+			SAFE_CLOSE(confd1);
+			SAFE_CLOSE(fd);
+
+			if (TST_ERR == EINVAL) {
+				tst_brk(TCONF,
+					"Transition from unhashed established socket to listening is disallowed");
+			}
+			tst_brk(TBROK | TTERRNO, "listen(fd,5) failed unexpectedly");
+		}
 
 		addrlen = tst_get_connect_address(fd, &client_addr2);
 		confd2 = SAFE_SOCKET(AF_INET, SOCK_STREAM, IPPROTO_TCP);
