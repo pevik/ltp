@@ -33,7 +33,7 @@ shmt08 shmt08
 shmt09 shmt09
 shmt10 shmt10
 
-shm_test01	shm_test -l 10 -t 2
+shm_test01	shm_test -i 10 -t 20
 mallocstress01	mallocstress
 
 mmapstress01 mmapstress01
