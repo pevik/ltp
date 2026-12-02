@@ -22,8 +22,12 @@
  *   sync on every architecture, and avoids a spurious failure if a sibling CPU
  *   is hot-unplugged concurrently with this test running.
  * - the CPU itself is contained in its own thread_siblings_list
- * - core_id is in [0, highest possible CPU id], since there can be at most
- *   as many cores as possible CPUs (every core has at least one thread)
+ * - core_id is non-negative. Per
+ *   :kernel_tree:`Documentation/ABI/stable/sysfs-devices-system-cpu`, core_id
+ *   is typically the hardware platform's identifier rather than a dense kernel
+ *   index, so it is not bounded by the highest possible CPU id (e.g. x86
+ *   derives it from the hardware APIC ID, which is sparse on Intel hybrid
+ *   CPUs, and arm64 ACPI PPTT may export a firmware UID or table byte offset).
  * - physical_package_id is in [-1, highest possible CPU id] on physical
  *   hardware, or just at least -1 under virtualization (see below). -1 is a
  *   legitimate value here, not just a range extension for safety: per
@@ -66,7 +70,7 @@ static void check_self_in_threads(int cpu)
 		PATH_SYS_CPU "/cpu%d/topology/thread_siblings_list", cpu);
 }
 
-static void check_cpu_topology(int cpu, int poss_max_id, long pkg_max_id)
+static void check_cpu_topology(int cpu, long pkg_max_id)
 {
 	char sub[PATH_MAX], super[PATH_MAX];
 
@@ -80,7 +84,7 @@ static void check_cpu_topology(int cpu, int poss_max_id, long pkg_max_id)
 
 	tst_res(TINFO, "Checking cpu%d topology", cpu);
 
-	TST_SYSFS_ASSERT_RANGELL(0, poss_max_id,
+	TST_SYSFS_ASSERT_RANGELL(0, LONG_MAX,
 			       PATH_SYS_CPU "/cpu%d/topology/core_id", cpu);
 
 	TST_SYSFS_ASSERT_RANGELL(-1, pkg_max_id,
@@ -124,7 +128,7 @@ static void do_test(void)
 		pkg_max_id = poss_max_id;
 
 	for (cpu = 0; cpu <= max_id; cpu++)
-		check_cpu_topology(cpu, poss_max_id, pkg_max_id);
+		check_cpu_topology(cpu, pkg_max_id);
 }
 
 static struct tst_test test = {
