@@ -38,6 +38,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include "tst_test.h"
+#include "lapi/name_to_handle_at.h"
 
 #ifdef HAVE_SYS_FANOTIFY_H
 #include "fanotify.h"
@@ -56,7 +57,6 @@
 #define TST_VARIANT_OVL_LOWER (tst_variant & 1)
 #define TST_VARIANT_OVL_WATCH (tst_variant > 2)
 
-#if defined(HAVE_NAME_TO_HANDLE_AT)
 struct event_t {
 	unsigned long long expected_mask;
 };
@@ -479,9 +479,6 @@ static struct tst_test test = {
 	}
 };
 
-#else
-	TST_TEST_TCONF("System does not have required name_to_handle_at() support");
-#endif
 #else
 	TST_TEST_TCONF("System does not have required fanotify support");
 #endif
