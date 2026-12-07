@@ -27,7 +27,7 @@
 #include <sys/mount.h>
 #include <sys/syscall.h>
 #include "tst_test.h"
-#include "lapi/name_to_handle_at.h"
+#include "tst_allocate_file_handle.h"
 
 #ifdef HAVE_SYS_FANOTIFY_H
 #include "fanotify.h"

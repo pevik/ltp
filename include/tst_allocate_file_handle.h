@@ -4,8 +4,8 @@
  * Author: Viresh Kumar <viresh.kumar@linaro.org>
  */
 
-#ifndef LAPI_NAME_TO_HANDLE_AT_H__
-#define LAPI_NAME_TO_HANDLE_AT_H__
+#ifndef TST_ALLOCATE_FILE_HANDLE_H__
+#define TST_ALLOCATE_FILE_HANDLE_H__
 
 #include <sys/syscall.h>
 #include "config.h"
@@ -41,4 +41,4 @@ allocate_file_handle(int dfd, const char *pathname)
 	return fhp;
 }
 
-#endif /* LAPI_NAME_TO_HANDLE_AT_H__ */
+#endif /* TST_ALLOCATE_FILE_HANDLE_H__ */

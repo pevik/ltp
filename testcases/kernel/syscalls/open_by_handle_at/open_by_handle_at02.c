@@ -10,7 +10,7 @@
 #define _GNU_SOURCE
 #include <linux/capability.h>
 #include "tst_capability.h"
-#include "lapi/name_to_handle_at.h"
+#include "tst_allocate_file_handle.h"
 
 #define TEST_FILE "test_file"
 #define FOO_SYMLINK "foo_symlink"
