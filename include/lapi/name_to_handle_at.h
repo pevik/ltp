@@ -14,22 +14,6 @@
 #include "lapi/fcntl.h"
 #include "tst_buffers.h"
 
-#ifndef HAVE_NAME_TO_HANDLE_AT
-static inline int name_to_handle_at(int dfd, const char *pathname,
-                                    struct file_handle *handle,
-                                    int *mount_id, int flags)
-{
-	return tst_syscall(__NR_name_to_handle_at, dfd, pathname, handle,
-			   mount_id, flags);
-}
-
-static inline int open_by_handle_at(int mount_fd, struct file_handle *handle,
-                                    int flags)
-{
-	return tst_syscall(__NR_open_by_handle_at, mount_fd, handle, flags);
-}
-#endif /* HAVE_NAME_TO_HANDLE_AT */
-
 /* Returns a valid pointer on success, NULL on errors */
 static inline struct file_handle *
 allocate_file_handle(int dfd, const char *pathname)
