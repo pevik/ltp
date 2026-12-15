@@ -19,6 +19,8 @@
  * The test runs against every supported/mountable filesystem.
  */
 
+#include <sys/mount.h>
+#include <sys/statvfs.h>
 #include "tst_test.h"
 
 #define MAX_REPORTED_DUPS 10
@@ -249,7 +251,67 @@ static void run(unsigned int n)
 	TST_CHECKPOINT_WAKE2(0, tc->workers);
 }
 
+static unsigned long long max_tmpfs_blocks(unsigned long long bsize)
+{
+	unsigned int i;
+	unsigned long long max_blocks = 0;
+
+	for (i = 0; i < ARRAY_SIZE(tcases); i++) {
+		const struct tcase *tc = &tcases[i];
+		unsigned long long dirs = 1, files = 0;
+		unsigned long long max_path, max_file_size, blks;
+		unsigned int level;
+
+		for (level = 0; level < tc->depth; level++) {
+			unsigned int f = (tc->fanout + (level & 1)) / 2;
+
+			files += dirs * f;
+			dirs *= tc->fanout - f;
+		}
+
+		/* MNTPOINT "/inode.<pid>" plus depth segments of "/%08u". */
+		max_path = sizeof(MNTPOINT "/inode.4294967295") - 1 +
+			   tc->depth * (sizeof("/00000000") - 1);
+		max_file_size = max_path * tc->repetitions;
+		blks = files * tc->workers *
+		       ((max_file_size + bsize - 1) / bsize);
+		max_blocks = MAX(max_blocks, blks);
+	}
+
+	return max_blocks + max_blocks / 8;
+}
+
+static void setup(void)
+{
+	struct statvfs st;
+	unsigned long long bsize, needed_blocks, needed_mb;
+	long long avail_kb;
+	char opts[64];
+
+	if (tst_fs_type(MNTPOINT) != TST_TMPFS_MAGIC)
+		return;
+
+	SAFE_STATVFS(MNTPOINT, &st);
+	bsize = st.f_frsize ? st.f_frsize : st.f_bsize;
+	if (!st.f_blocks || !bsize)
+		return;
+
+	needed_blocks = max_tmpfs_blocks(bsize);
+	if (st.f_blocks >= needed_blocks)
+		return;
+
+	needed_mb = LTP_ALIGN(needed_blocks * bsize, TST_MB) / TST_MB;
+	avail_kb = tst_available_mem();
+	if (avail_kb < 0 || (unsigned long long)(avail_kb / 1024) < needed_mb * 2)
+		tst_brk(TCONF, "Not enough memory for %lluMB tmpfs", needed_mb);
+
+	snprintf(opts, sizeof(opts), "size=%lluM", needed_mb);
+	tst_res(TINFO, "Remounting tmpfs with size=%lluMB", needed_mb);
+	SAFE_MOUNT("tmpfs", MNTPOINT, "tmpfs", MS_REMOUNT, opts);
+}
+
 static struct tst_test test = {
+	.setup = setup,
 	.test = run,
 	.tcnt = ARRAY_SIZE(tcases),
 	.mntpoint = MNTPOINT,
