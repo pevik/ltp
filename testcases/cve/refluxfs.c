@@ -35,6 +35,9 @@
  *   page cache (``O_DIRECT``): any byte differing from the original
  *   pattern means a racing write refluxed into the source file and the
  *   kernel is vulnerable
+ * - A pass additionally requires at least MIN_LOOPS iterations: a run that
+ *   executes fewer rounds within the runtime budget is reported as broken
+ *   instead of passed, so a slow machine cannot mask the bug
  */
 
 #include <pwd.h>
@@ -48,6 +51,16 @@
 #define WORKDIR		MNTPOINT "/work"
 #define TARGET		WORKDIR "/target"
 #define CLONE		WORKDIR "/clone"
+
+/*
+ * Minimum number of race iterations for a conclusive pass. On a vulnerable
+ * 5.4-based kernel the corruption triggered around iteration 8200, while a
+ * fixed kernel completed about 600000 iterations within the default runtime
+ * budget. 20000 sits well above the observed hit point and far below the
+ * fixed-kernel throughput, so a slow or misaligned run cannot silently pass
+ * an unfixed kernel.
+ */
+#define MIN_LOOPS	20000
 
 static char *tbuf, *wbuf, *rbuf;
 
@@ -177,8 +190,14 @@ static void run(void)
 		}
 	}
 
-	if (!corrupted)
-		tst_res(TPASS, "Source file survived racing O_DIRECT writers");
+	if (!corrupted) {
+		if (pair.exec_loop < MIN_LOOPS)
+			tst_brk(TBROK, "Only %d loops ran (< %d), not enough to prove the fix",
+				pair.exec_loop, MIN_LOOPS);
+
+		tst_res(TPASS, "Source file survived racing O_DIRECT writers (%d loops)",
+			pair.exec_loop);
+	}
 }
 
 static void cleanup(void)
