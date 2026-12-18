@@ -55,6 +55,7 @@ distclean-makefiles:
 	@for dir in $(SUBDIRS); do \
 		$(MAKE) -C $$dir $@; \
 	done
+	@rm -rf runtest
 
 .PHONY: maintainer-clean
 maintainer-clean: distclean-makefiles ac-maintainer-clean
@@ -74,7 +75,7 @@ generate-makefiles: distclean-makefiles
 		$(top_srcdir)/scripts/generate-makefiles.sh
 
 .PHONY: install
-install: bin-install conformance-install functional-install stress-install
+install: bin-install conformance-install functional-install stress-install runtest-install
 
 .PHONY: test
 test: conformance-test functional-test stress-test
@@ -118,6 +119,11 @@ stress-install:
 stress-test:
 	@rm -f `if echo "$(LOGFILE)" | grep -q '^/'; then echo "$(LOGFILE)"; else echo "\`pwd\`/$(LOGFILE)"; fi`.$@
 	@$(TEST_MAKE) -C stress test
+
+.PHONY: runtest-install
+runtest-install: $(CRITICAL_MAKEFILE)
+	@mkdir -p $(DESTDIR)/$(runtestdir)
+	install -m 00644 runtest/openposix-* $(DESTDIR)/$(runtestdir)/
 
 # Tools build and install targets.
 .PHONY: bin-install

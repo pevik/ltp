@@ -20,3 +20,4 @@ logfile
 /config.log
 /config.status
 include/mk/config.mk
+/runtest/

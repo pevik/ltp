@@ -94,6 +94,12 @@ generate_makefile() {
 		esac
 	done
 
+	if [ "${prereq_dir##*/}" != speculative ] && [ -f "${prereq_dir%/*}/Makefile" ]; then
+		for t in $tests; do
+			echo "${t%.*} openposix_run.sh $prereq_dir/$t"
+		done >> "runtest/openposix-${prereq_dir%%/*}"
+	fi
+
 	if [ ! -f "$makefile.1" ]; then
 
 		cat > "$makefile.1" <<EOF
@@ -314,6 +320,9 @@ export PATH="$PATH:`dirname "$0"`"
 
 AUTHORDATE=`grep "Ngie Cooper" "$0" | head -n 1 | sed 's,# *,,'`
 TOP_SRCDIR=${TOP_SRCDIR:=`dirname "$0"`/..}
+
+rm -rf runtest
+mkdir runtest
 
 # For the generic cases.
 generate_locate_test_makefile buildonly '.test' "$buildonly_compiler_args"
