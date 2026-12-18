@@ -14,7 +14,7 @@
 
 #define _GNU_SOURCE
 #include <sys/stat.h>
-#include "tst_allocate_file_handle.h"
+#include "lapi/name_to_handle_at.h"
 
 #define TEST_FILE "test_file"
 #define TEST_DIR "test_dir"
@@ -71,7 +71,7 @@ static void setup(void)
 	SAFE_CHDIR(TEST_DIR);
 	SAFE_TOUCH(TEST_FILE, 0600, NULL);
 	file_fd = SAFE_OPEN("foo_file", O_RDWR | O_CREAT, 0600);
-	fhp = tst_allocate_file_handle(AT_FDCWD, TEST_FILE);
+	fhp = allocate_file_handle(AT_FDCWD, TEST_FILE);
 }
 
 static void run(unsigned int n)

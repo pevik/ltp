@@ -5,7 +5,7 @@
 
 #define _GNU_SOURCE
 #include <sys/stat.h>
-#include "tst_test.h"
+#include "lapi/name_to_handle_at.h"
 
 #define TEST_FILE "test_file"
 
