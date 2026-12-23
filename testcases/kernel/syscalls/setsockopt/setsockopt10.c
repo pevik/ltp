@@ -44,14 +44,13 @@
 #include "sched.h"
 #include "tst_test.h"
 
-#ifdef HAVE_LINUX_TLS_H
-
-#include <linux/tls.h>
 #include <netinet/in.h>
+#include <stdlib.h>
 
 #include "lapi/sched.h"
 #include "lapi/socket.h"
 #include "lapi/tcp.h"
+#include "lapi/tls.h"
 #include "tst_checkpoint.h"
 #include "tst_net.h"
 #include "tst_safe_net.h"
@@ -222,9 +221,3 @@ static struct tst_test test = {
 		{}
 	}
 };
-
-#else
-
-TST_TEST_TCONF("linux/tls.h missing, we assume your system is too old");
-
-#endif
