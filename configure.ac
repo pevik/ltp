@@ -295,6 +295,8 @@ AC_CHECK_TYPES([struct sockaddr_vm],,,[
 #include <linux/vm_sockets.h>
 ])
 
+AC_CHECK_TYPES([struct tls12_crypto_info_aes_gcm_128],,,[#include <linux/tls.h>])
+
 AC_CHECK_TYPES([struct uffdio_move],,,[#include <linux/userfaultfd.h>])
 AC_CHECK_TYPES([struct uffdio_poison],,,[#include <linux/userfaultfd.h>])
 AC_CHECK_TYPES([struct uffdio_writeprotect],,,[#include <linux/userfaultfd.h>])
