@@ -25,7 +25,6 @@
 #include <arpa/inet.h>
 #include <linux/netfilter.h>
 #include "lapi/nf_tables.h"
-#include <linux/netfilter/nfnetlink.h>
 #include "tst_test.h"
 #include "tst_netlink.h"
 
