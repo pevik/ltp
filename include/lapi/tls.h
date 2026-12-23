@@ -11,6 +11,10 @@
 #ifndef LAPI_TLS_H__
 #define LAPI_TLS_H__
 
+#ifdef HAVE_LINUX_TLS_H
+# include <linux/tls.h>
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
